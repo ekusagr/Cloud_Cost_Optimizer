@@ -1,0 +1,28 @@
+.env
+
+water.json
+
+*.pyc
+config/__pycache__/
+dashboard/__pycache__/
+.idea/
+.vscode/
+venv/
+
+terraform/.terraform/
+terraform/lambda_function.zip
+
+# Terraform local working directory
+.terraform/
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# Terraform variable files containing secrets
+*.tfvars
+*.tfvars.json
