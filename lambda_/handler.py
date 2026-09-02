@@ -34,6 +34,10 @@ def lambda_handler(event, context):
         elif action=="get_cost_summary":
             days=body.get("days",30)
             result = cost_explorer.get_cost_breakdown(days=days)
+        elif action=="get_cost_summaryV2":
+            startDate=body.get("startDate","")
+            endDate=body.get("endDate","")
+            result = cost_explorer.get_cost_breakdownV2(startDate=startDate,endDate=endDate)
         elif action == "get_cost_forecast":
             result = cost_explorer.get_monthly_forecast()
         elif action == "get_all_services":

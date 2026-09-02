@@ -160,7 +160,7 @@ if cache_key not in st.session_state:
     with st.spinner("Fetching cost data..."):
         try:
             client = get_aws_client(None) 
-            st.session_state[cache_key] = client.get_cost_breakdown(days=period)
+            st.session_state[cache_key] = client.get_cost_breakdown_v2(str(start_date),str(end_date))
         except Exception as e:
             st.session_state[cache_key] = None
             st.error(f"Could not fetch cost data: {e}")

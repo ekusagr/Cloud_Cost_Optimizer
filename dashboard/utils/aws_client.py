@@ -71,7 +71,10 @@ class AWSClient:
 
     def get_cost_breakdown(self, days: int = 30) -> Dict[str, Any]:
         return self._call_api("get_cost_summary", {"days": days})
-
+    
+    def get_cost_breakdown_v2(self, startDate: str, endDate: str) -> Dict[str, Any]:
+        return self._call_api("get_cost_summaryV2", {"startDate": startDate, "endDate": endDate})
+    
     def get_monthly_cost_forecast(self, days_ahead: int = 30) -> Dict[str, Any]:
         return self._call_api("get_cost_forecast", {"days_ahead": days_ahead})
 

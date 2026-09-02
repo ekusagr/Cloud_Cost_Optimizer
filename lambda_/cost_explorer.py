@@ -1,5 +1,6 @@
 import boto3
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
+
 
 def get_cost_breakdown(days: int = 30) -> dict:
     ce = boto3.client("ce", region_name="us-east-1")
@@ -65,3 +66,62 @@ def get_monthly_forecast() -> dict:
 
     except Exception as e:
         return {"forecast": None, "message": str(e)}
+
+
+
+def get_cost_breakdownV2(startDate: str, endDate: str) -> dict:
+    ce = boto3.client("ce", region_name="us-east-1")
+    try:
+        start_date = date.fromisoformat(startDate)
+        end_date = date.fromisoformat(endDate)
+
+        
+        # start date should not be after end date
+        if start_date > end_date:
+            raise ValueError("startDate cannot be after endDate")
+
+    except (ValueError, TypeError):
+        # If either parameter is invalid,
+        # default to the last 30 days
+        end_date = date.today()
+        start_date = end_date - timedelta(days=30)
+    service_resp = ce.get_cost_and_usage(
+        TimePeriod={"Start": str(start_date), "End": str(end_date)},
+        Granularity="MONTHLY",
+        Metrics=["UnblendedCost"],
+        GroupBy=[{"Type": "DIMENSION", "Key": "SERVICE"}],
+    )
+
+    by_service = []
+    total_cost = 0.0
+    currency = "USD"
+
+    for result in service_resp.get("ResultsByTime", []):
+        for group in result.get("Groups", []):
+            amount = float(group["Metrics"]["UnblendedCost"]["Amount"])
+            currency = group["Metrics"]["UnblendedCost"]["Unit"]
+            if amount > 0:
+                by_service.append({"service": group["Keys"][0], "cost": round(amount, 4)})
+                total_cost += amount
+    by_service.sort(key=lambda x: x["cost"], reverse=True)
+
+
+    daily_resp = ce.get_cost_and_usage(
+    TimePeriod={"Start": str(start_date), "End": str(end_date)},
+    Granularity="DAILY",
+    Metrics=["UnblendedCost"],
+    )
+
+    daily_trend = [
+        {"date": r["TimePeriod"]["Start"], "cost": round(float(r["Total"]["UnblendedCost"]["Amount"]), 4)}
+        for r in daily_resp.get("ResultsByTime", [])
+    ]
+
+    return {
+        "total_cost": round(total_cost, 2),
+        "currency": currency,
+        "start_date": str(start_date),
+        "end_date": str(end_date),
+        "by_service": by_service,
+        "daily_trend": daily_trend,
+    }
